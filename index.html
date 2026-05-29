@@ -1,0 +1,50 @@
+<script>
+        // Tempelkan URL Aplikasi Web dari Google Apps Script Anda di bawah ini
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfByCJkLEvGgdtlDFaZ7FkXjqsN-V8THFxtc5Q-fRTu3BFASSfOEXGEUB48ovoyAFJ/exec";
+
+        document.getElementById('formPelanggaran').addEventListener('submit', function(e) {
+            e.preventDefault(); // Mencegah halaman refresh saat tombol simpan diklik
+            
+            // Mengubah tombol menjadi loading
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Menyimpan...';
+            btn.disabled = true;
+
+            // Mengambil data dari setiap kolom form input
+            const formData = {
+                idPps: document.getElementById('idPps').value,
+                namaSantri: document.getElementById('namaSantri').value,
+                domisili: document.getElementById('domisili').value,
+                kelas: document.getElementById('kelas').value,
+                tanggalHijriah: document.getElementById('tanggalHijriah').value,
+                pelanggaran: document.getElementById('pelanggaran').value,
+                pasal: document.getElementById('pasal').value,
+                takziran: document.getElementById('takziran').value
+            };
+
+            // Mengirim data ke Google Spreadsheet
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if(result.status === 'success') {
+                    alert('Data pelanggaran santri berhasil disimpan ke Spreadsheet!');
+                    document.getElementById('formPelanggaran').reset(); // Mengosongkan form kembali
+                } else {
+                    alert('Gagal menyimpan data: ' + result.message);
+                }
+            })
+            .catch(error => {
+                alert('Terjadi kesalahan jaringan atau sistem.');
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                // Mengembalikan tombol ke tampilan semula
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        });
+    </script>
